@@ -239,6 +239,20 @@ const EntityContext = ({
   </Localized>
 );
 
+/** Link to the page listing the available translations of the entity. */
+const EntityTranslationsLink = ({ pk }: { pk: number }) => (
+  <Localized
+    id='entitydetails-Metadata--entity-translations'
+    attrs={{ title: true }}
+  >
+    <Property title='ENTITY' className='entity-translations'>
+      <a href={`/entities/${pk}/`} target='_blank' rel='noopener noreferrer'>
+        {pk}
+      </a>
+    </Property>
+  </Localized>
+);
+
 /**
  * Component showing metadata of an entity.
  *
@@ -251,6 +265,7 @@ const EntityContext = ({
  *  - a list of source files (if any)
  *  - a link to the resource
  *  - a link to the project
+ *  - a link to the page of all available translations of the entity
  */
 export function Metadata({
   entity,
@@ -274,6 +289,7 @@ export function Metadata({
         localeCode={code}
         navigateToPath={navigateToPath}
       />
+      <EntityTranslationsLink pk={entity.pk} />
       <EntityCreatedDate dateCreated={entity.date_created} />
     </div>
   );

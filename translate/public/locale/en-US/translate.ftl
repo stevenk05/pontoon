@@ -334,6 +334,9 @@ entitydetails-Metadata--placeholder =
 entitydetails-Metadata--attribute =
     .title = FLUENT ATTRIBUTE
 
+entitydetails-Metadata--entity-translations =
+    .title = ENTITY
+
 entitydetails-Metadata--entity-created-date =
     .title = CREATED
 

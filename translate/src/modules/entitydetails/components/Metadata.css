@@ -66,10 +66,12 @@
   white-space: nowrap;
 }
 
+.metadata .entity-translations a,
 .metadata .context a {
   color: var(--translation-secondary-color);
 }
 
+.metadata .entity-translations a:hover,
 .metadata .context a:hover {
   color: var(--accent-color-alt);
 }

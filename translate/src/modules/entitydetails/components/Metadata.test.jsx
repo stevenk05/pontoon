@@ -98,6 +98,14 @@ describe('<Metadata>', () => {
     expect(navigateToPath).toHaveBeenCalledWith(target);
   });
 
+  it('links to the page of all available translations of the entity', () => {
+    const { container } = createMetadata();
+
+    const link = container.querySelector('div.entity-translations a');
+    expect(link.getAttribute('href')).toBe(`/entities/${ENTITY.pk}/`);
+    expect(link.textContent).toBe(String(ENTITY.pk));
+  });
+
   it('finds examples for placeholders with source', () => {
     const { container } = createMetadata({
       ...ENTITY,
