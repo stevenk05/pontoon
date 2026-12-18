@@ -1,9 +1,11 @@
+import re
+
 from textwrap import dedent
 
 import pytest
 
 from pontoon.base.models import Resource
-from pontoon.base.simple_preview import get_simple_preview
+from pontoon.base.simple_preview import get_full_preview, get_simple_preview
 
 
 FLUENT_TRANSLATION_TESTS = {
@@ -150,3 +152,65 @@ def test_fluent_attribute_choice_is_not_alphabetical_by_content():
         get_simple_preview(Resource.Format.FLUENT, string)
         == "Zzz last alphabetically by content"
     )
+
+
+def test_full_preview_fluent_value_and_attributes():
+    string = dedent("""\
+        key = Some plain value
+            .label = Label text
+            .accesskey = L
+        """)
+    assert (
+        get_full_preview(Resource.Format.FLUENT, string)
+        == "Some plain value\n.accesskey = L\n.label = Label text"
+    )
+
+
+def test_full_preview_fluent_attributes_only():
+    string = dedent("""\
+        key =
+            .zzz = Last by name
+            .aaa = First by name
+        """)
+    assert (
+        get_full_preview(Resource.Format.FLUENT, string)
+        == ".aaa = First by name\n.zzz = Last by name"
+    )
+
+
+def test_full_preview_fluent_selects_fallback_variant_of_each_pattern():
+    string = dedent("""\
+        key =
+            { $number ->
+                [1] One item
+               *[other] Other items
+            }
+            .label =
+                { $number ->
+                    [1] One label
+                   *[other] Other labels
+                }
+        """)
+    assert (
+        get_full_preview(Resource.Format.FLUENT, string)
+        == "Other items\n.label = Other labels"
+    )
+
+
+@pytest.mark.parametrize(
+    "name",
+    [
+        name
+        for name, (string, _) in FLUENT_TRANSLATION_TESTS.items()
+        if not re.search(r"^\s+\.[\w-]+ =", string, re.MULTILINE)
+    ],
+)
+def test_full_preview_fluent_matches_simple_preview_without_attributes(name):
+    string, expected = FLUENT_TRANSLATION_TESTS[name]
+    assert get_full_preview(Resource.Format.FLUENT, string) == expected
+
+
+@pytest.mark.parametrize("name", GETTEXT_TRANSLATION_TESTS)
+def test_full_preview_gettext_matches_simple_preview(name):
+    string, expected = GETTEXT_TRANSLATION_TESTS[name]
+    assert get_full_preview(Resource.Format.GETTEXT, string) == expected

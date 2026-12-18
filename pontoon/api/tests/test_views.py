@@ -1563,6 +1563,40 @@ def test_entity_with_translations(django_assert_num_queries):
 
 
 @pytest.mark.django_db
+def test_entity_with_translations_includes_all_fluent_patterns():
+    project = ProjectFactory(slug="project_a", name="Project A")
+    locale = LocaleFactory(code="kg", name="Klingon")
+    resource = ResourceFactory.create(
+        project=project, path="resource_project_a.ftl", format="fluent"
+    )
+    entity = EntityFactory.create(
+        resource=resource,
+        key=["msg"],
+        string="msg = { $value }\n    .label = Label text\n",
+    )
+    TranslationFactory.create(
+        entity=entity,
+        locale=locale,
+        string="msg = { $value }\n    .label = Etiqueta\n",
+        approved=True,
+    )
+
+    response = APIClient().get(
+        f"/api/v2/entities/{entity.pk}/?include_translations=True",
+        HTTP_ACCEPT="application/json",
+    )
+    assert response.status_code == 200
+
+    assert response.data["string"] == "{ $value }\n.label = Label text"
+    assert response.data["translations"] == [
+        {
+            "locale": {"code": "kg", "name": "Klingon"},
+            "string": "{ $value }\n.label = Etiqueta",
+        }
+    ]
+
+
+@pytest.mark.django_db
 def test_entity_alternate(django_assert_num_queries):
     project_a = ProjectFactory(
         slug="project_a",

@@ -152,6 +152,7 @@
   .source-string,
   .translation-string {
     overflow-wrap: break-word;
+    white-space: pre-line;
     word-break: break-word;
   }
 

@@ -12,7 +12,7 @@ from pontoon.base.models import (
 from pontoon.base.models.entity import Entity
 from pontoon.base.models.resource import Resource
 from pontoon.base.models.translation import Translation
-from pontoon.base.simple_preview import get_simple_preview
+from pontoon.base.simple_preview import get_full_preview, get_simple_preview
 from pontoon.tags.models import Tag
 from pontoon.terminology.models import (
     Term,
@@ -318,7 +318,7 @@ class TranslationSerializer(serializers.ModelSerializer):
         ]
 
     def get_string(self, obj) -> str:
-        return get_simple_preview(obj.entity.resource.format, obj.string)
+        return get_full_preview(obj.entity.resource.format, obj.string)
 
 
 class UserActionUserSerializer(serializers.Serializer):
@@ -475,7 +475,7 @@ class EntitySerializer(DynamicFieldsModelSerializer):
         ]
 
     def get_string(self, obj) -> str:
-        return get_simple_preview(obj.resource.format, obj.string)
+        return get_full_preview(obj.resource.format, obj.string)
 
 
 class NestedEntitySerializer(EntitySerializer):

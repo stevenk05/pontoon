@@ -63,6 +63,36 @@ def get_simple_preview(format: Resource.Format, msg: str | Message | Pattern) ->
     return preview
 
 
+def get_full_preview(format: Resource.Format, msg: str | Message | Pattern) -> str:
+    """
+    Flatten a message entry as a string that includes all of its patterns.
+
+    For Fluent, this is the value if it's not empty, followed by each
+    non-empty attribute as `.name = pattern` on its own line, sorted by name.
+    For all other formats, this is the same as `get_simple_preview()`.
+    """
+    if format == Resource.Format.FLUENT and isinstance(msg, str):
+        try:
+            entry = fluent_parse_entry(msg, with_linepos=False)
+            lines = []
+            if not entry.value.is_empty():
+                lines.append(fluent_serialize_message(as_simple_message(entry.value)))
+            for name in sorted(entry.properties):
+                prop = entry.properties[name]
+                if not prop.is_empty():
+                    lines.append(
+                        f".{name} = {fluent_serialize_message(as_simple_message(prop))}"
+                    )
+            return "\n".join(lines) or msg
+        except Exception:
+            return msg
+    return get_simple_preview(format, msg)
+
+
+def as_simple_message(msg: Message | Pattern) -> PatternMessage:
+    return PatternMessage(as_simple_pattern(msg))
+
+
 def as_simple_pattern(msg: Message | Pattern) -> Pattern:
     if isinstance(msg, list):
         return msg
